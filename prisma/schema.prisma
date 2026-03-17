@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model City {
+  id          String   @id @default(uuid())
+  name        String
+  country     String   @default("中国")
+  province    String?
+  latitude    Float?
+  longitude   Float?
+  visitDate   DateTime?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  photos Photo[]
+
+  @@map("cities")
+}
+
+model Photo {
+  id          String   @id @default(uuid())
+  url         String
+  caption     String?
+  cityId      String
+  uploadedBy  String   @default("伴侣A")
+  createdAt   DateTime @default(now())
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@map("photos")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  avatar    String?
+  createdAt DateTime @default(now())
+
+  @@map("users")
+}
